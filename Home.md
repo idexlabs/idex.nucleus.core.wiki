@@ -22,7 +22,7 @@ and events.
 
 ### Create a new Engine
 
-You can create a basic engine by simply instantiating the `NucleusEngine` class:
+You can create an engine by simply instantiating the `NucleusEngine` class:
 
 ```javascript
 const { NucleusEngine } = require('idex.nucleus');
