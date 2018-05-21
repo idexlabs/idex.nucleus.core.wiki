@@ -15,7 +15,7 @@
 # API Reference
 
 * [`NucleusAction`](./Action.nucleus)
-* [`NucleusAction`](./Datastore.nucleus)
+* [`NucleusDatastore`](./Datastore.nucleus)
 * [`NucleusEngine`](./Engine.nucleus)
 * [`NucleusError`](./Error.nucleus)
 * [`NucleusEvent`](./Event.nucleus)

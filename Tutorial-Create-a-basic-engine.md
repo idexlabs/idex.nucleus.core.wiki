@@ -8,6 +8,7 @@ but it wouldn't be very useful.
 You can extend the Nucleus engine like any other class and add [actions](./Guide-Action) that will be registered during the [autodiscovery](./Guide-Autodiscovery).
 
 In the following example, you will learn how to create a Ping engine that has only one action called "Ping" and how to call it.
+
 ```javascript
 const { NucleusEngine } = require('idex.nucleus');
 
