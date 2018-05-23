@@ -56,8 +56,8 @@ Using the extended JSDoc vocabulary, simple actions can be easily documented and
 /**
  * Creates a dummy.
  * 
- * @Nucleus ActionName CreateAction
- * @Nucleus EventName ActionCreated
+ * @Nucleus ActionName CreateDummy
+ * @Nucleus EventName DummyCreated
  * 
  * @argument {Object} dummyAttributes
  *
@@ -75,8 +75,8 @@ If the function is not part of the file, document the action accordingly.
 /**
  * Creates a dummy.
  * 
- * @Nucleus ActionName CreateAction
- * @Nucleus EventName ActionCreated
+ * @Nucleus ActionName CreateDummy
+ * @Nucleus EventName DummyCreated
  * 
  * @argument {Object} dummyAttributes
  *
