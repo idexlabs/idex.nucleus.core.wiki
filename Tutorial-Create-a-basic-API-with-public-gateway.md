@@ -28,8 +28,10 @@ The Core's engine will be very similar to the one we created before, but two opt
 This will tell the engine to use [autodiscovery](./Guide-Autodiscovery) and to automatically retrieve pending actions.
 
 ```javascript
-"use strict";
 // Core/Core.engine.js
+
+"use strict";
+
 const { NucleusEngine } = require('idex.nucleus');
 
 class CoreEngine extends NucleusEngine {
@@ -50,83 +52,96 @@ module.exports = CoreEngine;
 For the User's API, we will create a very simple persistent storage API.  
 An API is nothing more than a bunch of overly documented functions... Every API functions *must* return a promise. If
 you must handle errors, make sure to still reject the promise.  
-Note that an API function can't have access to the communication layer but will be provided a [datastore connection](./Datastore.nucleus).
+Note that an API function can't have access to the communication layer but will be provided a [datastore connection](./Datastore.nucleus).  
+For more details on this, refer to the [Action guide](./Guide-Action).
 
 ```javascript
+// Core/User.api.js
+
 "use strict";
+
+const uuid = require('uuid');
+
+/**
+ * Creates an user.
+ *
+ * @Nucleus ActionName CreateUser
+ *
+ * @argument {Object} userAttributes
+ *
+ * @returns {Promise<{ user: User }>}
+ */
+function createUser (userAttributes) {
+  const { $datastore } = this;
+  if (!('ID' in userAttributes)) userAttributes.ID = uuid.v4();
+
+  return $datastore.createItem(`User:${userAttributes.ID}`, userAttributes)
+    .return({ user: userAttributes });
+}
+
+/**
+ * Removes an user given its ID.
+ *
+ * @Nucleus ActionName RemoveUserByID
+ *
+ * @argument {String} userID
+ *
+ * @returns {Promise<{ userID: String }>}
+ */
+function removeUserByID (userID) {
+  const { $datastore } = this;
+
+  return $datastore.removeItemByName(`User:${userID}`)
+    .return({ userID });
+}
+
+/**
+ * Retrieves an user given its ID.
+ *
+ * @Nucleus ActionName RetrieveUserByID
+ *
+ * @argument {String} userID
+ *
+ * @returns {Promise<{ user: User }>}
+ */
+function retrieveUserByID (userID) {
+  const { $datastore } = this;
+
+  return $datastore.retrieveItemByName(`User:${userID}`)
+    .then(user => ({ user }));
+}
+
+/**
+ * Updates an user given its ID.
+ *
+ * @Nucleus ActionName UpdateUserByID
+ *
+ * @argument {String} userID
+ * @argument {Object} userAttributes
+ *
+ * @returns {Promise<{ user: User }>}
+ */
+function updateUserByID (userID, userAttributes) {
+  const { $datastore } = this;
+
+  return $datastore.createItem(`User:${userID}`, userAttributes)
+    .return({ user: userAttributes });
+}
 
 // Core/User.api.js
 module.exports = {
-  /**
-   * Creates an user.
-   * 
-   * @Nucleus ActionName CreateUser
-   * 
-   * @argument {Object} userAttributes
-   * 
-   * @returns {Promise<{ user: User }>}
-   */
-  createUser (userAttributes) {
-    const { $datastore } = this;
-    
-    return $datastore.createItem(`User:${userAttributes.ID}`, userAttributes)
-      .return({ user: userAttributes });
-  },
-  
-  /**
-   * Removes an user given its ID.
-   * 
-   * @Nucleus ActionName RemoveUserByID
-   * 
-   * @argument {String} userID
-   * 
-   * @returns {Promise<{ userID: String }>}
-   */
-  removeUserByID (userID) {
-    const { $datastore } = this;
-
-    return $datastore.removeItemByName(`User:${userID}`)
-      .return({ userID });
-  },
-  
-  /**
-   * Retrieves an user given its ID.
-   * 
-   * @Nucleus ActionName RetrieveUserByID
-   * 
-   * @argument {String} userID
-   * 
-   * @returns {Promise<{ user: User }>}
-   */
-  retrieveUserByID (userID) {
-    const { $datastore } = this;
-
-    return $datastore.retrieveItemByName(`User:${userID}`)
-      .then(user => { user });
-  },
-  
-  /**
-   * Updates an user given its ID.
-   * 
-   * @Nucleus ActionName UpdateUserByID
-   * 
-   * @argument {String} userID
-   * @argument {String} userAttributes
-   * 
-   * @returns {Promise<{ user: User }>}
-   */
-  updateUserByID (userID, userAttributes) {
-    const { $datastore } = this;
-
-    return $datastore.createItem(`User:${userID}`, userAttributes)
-      .return({ user: userAttributes });
-  }
+  createUser,
+  removeUserByID,
+  retrieveUserByID,
+  updateUserByID
 };
 ```
 
 On the other side, we can implement a quick HTTP server using express. 
 
 ```javascript
+// APIGateway/APIGateway.engine.js
+
 "use strict";
 
 const bodyParser = require('body-parser');
@@ -134,16 +149,16 @@ const express = require('express');
 const http = require('http');
 const uuid = require('uuid');
 
-const { NucleusEngine } = require('idex.nucleus');
+const { NucleusPublisherEngine } = require('idex.nucleus');
 
 const HTTP_PORT = 3000;
 
-class APIGatewayEngine extends NucleusEngine {
+class APIGatewayEngine extends NucleusPublisherEngine {
 
   constructor () {
     super('APIGateway');
 
-    this.$$application = express();
+    this.$$application  = express();
     this.$$httpServer = http.createServer(this.$$application);
 
     // Once the engine is initialized...
@@ -155,33 +170,32 @@ class APIGatewayEngine extends NucleusEngine {
           this.$$httpServer.listen(HTTP_PORT, resolve);
         });
       })
-      .timeout(1000)
       .then(() => {
         this.$logger.info(`HTTP server is listening on port ${HTTP_PORT}.`);
       })
       .then(this.registerRESTEndpoints.bind(this));
   }
 
-  registerRESTEndpoint () {
+  registerRESTEndpoints () {
     const routeList = [
       [ 'POST', '/user', 'CreateUser' ],
       [ 'DELETE', '/user/:userID', 'RemoveUserByID' ],
       [ 'GET', '/user/:userID', 'RetrieveUserByID' ],
-      [ 'PATCH', '/user/:userID', 'UpdateUserById' ],
+      [ 'PATCH', '/user/:userID', 'UpdateUserByID' ],
     ];
-    
+
     this.$$application.use(bodyParser.json());
     this.$$application.use(bodyParser.urlencoded({ extended: true }));
-    
+
     this.$$application.use((request, response, next) => {
-  
+
       response.header("Access-Control-Allow-Origin", request.headers.origin);
       response.header("Access-Control-Allow-Methods", "GET,PUT,POST,DELETE");
       response.header("Access-Control-Allow-Headers", "X-Requested-With, X-HTTP-Method-Override, Content-Type, Authorization, Accept");
       response.header("Access-Control-Allow-Credentials", "true");
       response.header("X-Powered-By", "Nucleus");
-  
-  
+
+
       if (request.method === 'OPTIONS') {
         response.header("Access-Control-Max-Age", 1000 * 60 * 10);
         return response.status(204).end();
