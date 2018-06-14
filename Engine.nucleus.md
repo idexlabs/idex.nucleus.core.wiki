@@ -1,322 +1,970 @@
-# Global
+## Classes
 
+<dl>
+<dt><a href="#NucleusEngine">NucleusEngine</a></dt>
+<dd></dd>
+</dl>
 
+## Members
 
+<dl>
+<dt><a href="#ID">ID</a> : <code>String</code></dt>
+<dd></dd>
+<dt><a href="#name">name</a> : <code>String</code></dt>
+<dd></dd>
+</dl>
 
+## Functions
 
-* * *
+<dl>
+<dt><a href="#parseNucleusTag">parseNucleusTag(docletTagList)</a> ⇒ <code>Object</code></dt>
+<dd><p>Parses the Nucleus doclet tags.</p>
+</dd>
+<dt><a href="#retrieveAllDocletsInPath">retrieveAllDocletsInPath(path)</a> ⇒ <code>Promise.&lt;Array.&lt;doclet&gt;&gt;</code></dt>
+<dd><p>Retrieves all doclets in path.</p>
+</dd>
+</dl>
 
-## Class: NucleusEngine
+## Typedefs
 
+<dl>
+<dt><a href="#actionConfiguration">actionConfiguration</a> : <code>Object</code></dt>
+<dd></dd>
+<dt><a href="#extendableActionConfiguration">extendableActionConfiguration</a> : <code>Object</code></dt>
+<dd></dd>
+<dt><a href="#resourceStructure">resourceStructure</a> : <code>Object</code></dt>
+<dd></dd>
+</dl>
 
+<a name="NucleusEngine"></a>
 
-## Class: NucleusEngine
+## NucleusEngine
+**Kind**: global class  
+
+* [NucleusEngine](#NucleusEngine)
+    * [new NucleusEngine(name, options)](#new_NucleusEngine_new)
+    * _instance_
+        * [.autodiscover()](#NucleusEngine+autodiscover) ⇒ <code>Promise.&lt;{actionConfigurationList: Array.&lt;actionConfiguration&gt;, extendableActionConfigurationList: Array.&lt;extendableActionConfiguration&gt;, resourceStructureList: Array.&lt;resourceStructure&gt;}&gt;</code>
+        * [.destroy()](#NucleusEngine+destroy) ⇒ <code>Promise</code>
+        * [.executeAction($action)](#NucleusEngine+executeAction) ⇒ <code>Promise.&lt;NucleusAction&gt;</code>
+        * [.executeMethodInContext($action, actionSignature, contextName, filePath, methodName)](#NucleusEngine+executeMethodInContext) ⇒ <code>Promise.&lt;Object&gt;</code>
+        * [.fixDatastoreIssues()](#NucleusEngine+fixDatastoreIssues) ⇒ <code>Promise</code>
+        * [.fulfilActionSignature($action, actionSignatureList, argumentConfigurationByArgumentName)](#NucleusEngine+fulfilActionSignature) ⇒ <code>Array.&lt;String&gt;</code>
+        * [.generateResourceModelFromResourceStructureByResourceType(resourceType)](#NucleusEngine+generateResourceModelFromResourceStructureByResourceType) ⇒ <code>Promise.&lt;function()&gt;</code>
+        * [.publishActionToQueueByName(actionQueueName, $action)](#NucleusEngine+publishActionToQueueByName) ⇒ <code>Promise.&lt;Object&gt;</code>
+        * [.publishActionByNameAndHandleResponse(actionName, actionMessage, originUserID)](#NucleusEngine+publishActionByNameAndHandleResponse) ⇒ <code>Promise.&lt;Object&gt;</code>
+        * [.handleActionChannelRedisEvent($actionSubscriberDatastore, resolve, reject, channelName, redisCommand)](#NucleusEngine+handleActionChannelRedisEvent) ⇒ <code>Promise.&lt;void&gt;</code>
+        * [.handleActionStatusUpdated(actionItemKey, actionID, actionName, [resolve], [reject])](#NucleusEngine+handleActionStatusUpdated) ⇒ <code>Promise</code>
+        * [.publishEventToChannelByName(channelName, $event)](#NucleusEngine+publishEventToChannelByName) ⇒ <code>Promise.&lt;Object&gt;</code>
+        * [.retrieveActionConfigurationByActionName(actionName)](#NucleusEngine+retrieveActionConfigurationByActionName) ⇒ [<code>Promise.&lt;actionConfiguration&gt;</code>](#actionConfiguration)
+        * [.retrieveExtendableActionConfigurationByActionName(actionName)](#NucleusEngine+retrieveExtendableActionConfigurationByActionName) ⇒ [<code>Promise.&lt;extendableActionConfiguration&gt;</code>](#extendableActionConfiguration)
+        * [.retrievePendingAction(actionQueueName)](#NucleusEngine+retrievePendingAction) ⇒ <code>Promise.&lt;void&gt;</code>
+        * [.retrieveResourceStructureByResourceType(resourceType)](#NucleusEngine+retrieveResourceStructureByResourceType) ⇒ [<code>Promise.&lt;resourceStructure&gt;</code>](#resourceStructure)
+        * [.storeActionConfiguration(defaultActionQueueName, actionConfiguration)](#NucleusEngine+storeActionConfiguration) ⇒ <code>Promise</code>
+        * [.storeExtendableActionConfiguration(extendableActionConfiguration)](#NucleusEngine+storeExtendableActionConfiguration) ⇒ <code>Promise</code>
+        * [.storeResourceStructure(resourceStructure)](#NucleusEngine+storeResourceStructure) ⇒ <code>Promise</code>
+        * [.subscribeToActionQueueUpdate(actionQueueName)](#NucleusEngine+subscribeToActionQueueUpdate) ⇒ <code>Promise.&lt;void&gt;</code>
+        * [.subscribeToEventChannelByName(channelName)](#NucleusEngine+subscribeToEventChannelByName) ⇒ <code>Promise.&lt;void&gt;</code>
+        * [.unsubscribeFromEventChannelByName(channelName)](#NucleusEngine+unsubscribeFromEventChannelByName) ⇒ <code>Promise.&lt;void&gt;</code>
+        * [.verifyRedisConfiguration()](#NucleusEngine+verifyRedisConfiguration) ⇒ <code>Promise.&lt;void&gt;</code>
+    * _static_
+        * [.parseTemplateString(context, string)](#NucleusEngine.parseTemplateString) ⇒ <code>Promise</code> \| <code>\*</code>
+        * [.retrieveModuleDirectoryPath([moduleNode], [moduleNode])](#NucleusEngine.retrieveModuleDirectoryPath) ⇒ <code>String</code>
+
+<a name="new_NucleusEngine_new"></a>
+
+### new NucleusEngine(name, options)
 Creates a Nucleus engine. The constructor returns a Proxy that interfaces the class and a Promise that resolves once
 the engine is ready. If no datastore is passed in the option, a default connection will be created.
 
-**ID**: `String` , Creates a Nucleus engine. The constructor returns a Proxy that interfaces the class and a Promise that resolves once
-the engine is ready. If no datastore is passed in the option, a default connection will be created.
-**name**: `String` , Creates a Nucleus engine. The constructor returns a Proxy that interfaces the class and a Promise that resolves once
-the engine is ready. If no datastore is passed in the option, a default connection will be created.
-### NucleusEngine.autodiscover() 
 
+| Param | Type | Default |
+| --- | --- | --- |
+| name | <code>String</code> |  | 
+| options | <code>Object</code> |  | 
+| [options.$actionDatastore] | <code>NucleusDatastore</code> |  | 
+| [options.$engineDatastore] | <code>NucleusDatastore</code> |  | 
+| [options.$eventDatastore] | <code>NucleusDatastore</code> |  | 
+| [options.$resourceRelationshipDatastore] | <code>NucleusResourceRelationshipDatastore</code> |  | 
+| [options.$logger] | <code>NucleusDatastore</code> |  | 
+| [options.automaticallyAutodiscover] | <code>Boolean</code> | <code>false</code> | 
+| [options.automaticallyManageResourceRelationship] | <code>Boolean</code> | <code>false</code> | 
+| [options.automaticallyRetrievePendingActions] | <code>Boolean</code> | <code>false</code> | 
+| [options.defaultActionQueueName] | <code>String</code> | <code>&lt;Engine&#x27;s name&gt;</code> | 
+
+<a name="NucleusEngine+autodiscover"></a>
+
+### nucleusEngine.autodiscover() ⇒ <code>Promise.&lt;{actionConfigurationList: Array.&lt;actionConfiguration&gt;, extendableActionConfigurationList: Array.&lt;extendableActionConfiguration&gt;, resourceStructureList: Array.&lt;resourceStructure&gt;}&gt;</code>
 Autodiscovers the module's actions.
 
-**Returns**: `Promise.&lt;{actionConfigurationList: Array.&lt;actionConfiguration&gt;, extendableActionConfigurationList: Array.&lt;extendableActionConfiguration&gt;, resourceStructureList: Array.&lt;resourceStructure&gt;}&gt;`
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+<a name="NucleusEngine+destroy"></a>
 
-### NucleusEngine.destroy() 
-
+### nucleusEngine.destroy() ⇒ <code>Promise</code>
 Destroys the engine and the related datastores.
 
-**Returns**: `Promise`
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+<a name="NucleusEngine+executeAction"></a>
 
-### NucleusEngine.executeAction($action) 
-
+### nucleusEngine.executeAction($action) ⇒ <code>Promise.&lt;NucleusAction&gt;</code>
 Executes a pending action.
 
-**Parameters**
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
 
-**$action**: `NucleusAction`, Executes a pending action.
+| Param | Type |
+| --- | --- |
+| $action | <code>NucleusAction</code> | 
 
-**Returns**: `Promise.&lt;NucleusAction&gt;`
+<a name="NucleusEngine+executeMethodInContext"></a>
 
-### NucleusEngine.executeMethodInContext($action, actionSignature, contextName, filePath, methodName) 
-
+### nucleusEngine.executeMethodInContext($action, actionSignature, contextName, filePath, methodName) ⇒ <code>Promise.&lt;Object&gt;</code>
 Executes the action given its context.
 
-**Parameters**
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
 
-**$action**: `NucleusAction`, Executes the action given its context.
+| Param | Type | Default |
+| --- | --- | --- |
+| $action | <code>NucleusAction</code> |  | 
+| actionSignature | <code>Array.&lt;String&gt;</code> |  | 
+| contextName | <code>String</code> | <code>Self</code> | 
+| filePath | <code>String</code> |  | 
+| methodName | <code>String</code> |  | 
 
-**actionSignature**: `Array.&lt;String&gt;`, Executes the action given its context.
+<a name="NucleusEngine+fixDatastoreIssues"></a>
 
-**contextName**: `String`, Executes the action given its context.
+### nucleusEngine.fixDatastoreIssues() ⇒ <code>Promise</code>
+Fixes issues with the datastore; trying to normalize the data to avoid flushing everything when a change is made.
 
-**filePath**: `String`, Executes the action given its context.
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+<a name="NucleusEngine+fulfilActionSignature"></a>
 
-**methodName**: `String`, Executes the action given its context.
-
-**Returns**: `Promise.&lt;Object&gt;`
-
-### NucleusEngine.fulfilActionSignature($action, actionSignatureList, argumentConfigurationByArgumentName) 
-
+### nucleusEngine.fulfilActionSignature($action, actionSignatureList, argumentConfigurationByArgumentName) ⇒ <code>Array.&lt;String&gt;</code>
 Fulfils an action signature given different options and the argument configuration.
 
-**Parameters**
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
 
-**$action**: `NucleusAction`, Fulfils an action signature given different options and the argument configuration.
+| Param | Type |
+| --- | --- |
+| $action | <code>NucleusAction</code> | 
+| actionSignatureList | <code>Array.&lt;Array&gt;</code> | 
+| argumentConfigurationByArgumentName | <code>Object</code> | 
 
-**actionSignatureList**: `Array.&lt;Array&gt;`, Fulfils an action signature given different options and the argument configuration.
+<a name="NucleusEngine+generateResourceModelFromResourceStructureByResourceType"></a>
 
-**argumentConfigurationByArgumentName**: `Object`, Fulfils an action signature given different options and the argument configuration.
-
-**Returns**: `Array.&lt;String&gt;`
-
-### NucleusEngine.generateResourceModelFromResourceStructureByResourceType(resourceType) 
-
+### nucleusEngine.generateResourceModelFromResourceStructureByResourceType(resourceType) ⇒ <code>Promise.&lt;function()&gt;</code>
 Generates a Resource Model from a resource structure given the resource type.
 
-**Parameters**
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
 
-**resourceType**: `String`, Generates a Resource Model from a resource structure given the resource type.
+| Param | Type |
+| --- | --- |
+| resourceType | <code>String</code> | 
 
-**Returns**: `Promise.&lt;function()&gt;`
+<a name="NucleusEngine+publishActionToQueueByName"></a>
 
-### NucleusEngine.publishActionToQueueByName(actionQueueName, $action) 
-
+### nucleusEngine.publishActionToQueueByName(actionQueueName, $action) ⇒ <code>Promise.&lt;Object&gt;</code>
 Publishes an action given a queue name.
 
-**Parameters**
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
 
-**actionQueueName**: `String`, Publishes an action given a queue name.
+| Param | Type |
+| --- | --- |
+| actionQueueName | <code>String</code> | 
+| $action | <code>NucleusAction</code> | 
 
-**$action**: `NucleusAction`, Publishes an action given a queue name.
-
-**Returns**: `Promise.&lt;Object&gt;`
-
-**Example**:
+**Example**  
 ```js
 const queueName = 'Dummy';
 const $action = new NucleusAction('DummyAction', {});
 
 $engine.publishActionToQueueByName(queueName, $action);
 ```
+<a name="NucleusEngine+publishActionByNameAndHandleResponse"></a>
 
-### NucleusEngine.publishActionByNameAndHandleResponse(actionName, actionMessage, originUserID) 
-
+### nucleusEngine.publishActionByNameAndHandleResponse(actionName, actionMessage, originUserID) ⇒ <code>Promise.&lt;Object&gt;</code>
 Publishes an action given its name and a message, then handle the response.
 
-**Parameters**
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
 
-**actionName**: `String`, Publishes an action given its name and a message, then handle the response.
+| Param | Type |
+| --- | --- |
+| actionName | <code>String</code> | 
+| actionMessage | <code>Object</code> | 
+| originUserID | <code>String</code> | 
 
-**actionMessage**: `Object`, Publishes an action given its name and a message, then handle the response.
-
-**originUserID**: `String`, Publishes an action given its name and a message, then handle the response.
-
-**Returns**: `Promise.&lt;Object&gt;`
-
-**Example**:
+**Example**  
 ```js
 const { dummy } = await $engine.publishActionByNameAndHandleResponse('RetrieveDummyByID', { dummyID }, originUserID);
 ```
+<a name="NucleusEngine+handleActionChannelRedisEvent"></a>
 
-### NucleusEngine.publishEventToChannelByName(channelName, $event) 
+### nucleusEngine.handleActionChannelRedisEvent($actionSubscriberDatastore, resolve, reject, channelName, redisCommand) ⇒ <code>Promise.&lt;void&gt;</code>
+Handles an action channel's Redis events.
+This is used to trigger a check of the action's status in the attempt of resolving a publisher's request.
+_This method is tightly coupled with the #publishActionByNameAndHandleResponse and should be refactored._
 
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| $actionSubscriberDatastore | <code>NucleusDatastore</code> |  |
+| resolve | <code>Promise.resolve</code> | The resolver to call when the action is completed. |
+| reject | <code>Promise.reject</code> | The rejecter to call when the action is failed. |
+| channelName | <code>String</code> |  |
+| redisCommand | <code>String</code> |  |
+
+<a name="NucleusEngine+handleActionStatusUpdated"></a>
+
+### nucleusEngine.handleActionStatusUpdated(actionItemKey, actionID, actionName, [resolve], [reject]) ⇒ <code>Promise</code>
+Handles an action's status update.
+_This method is tightly coupled with the #publishActionByNameAndHandleResponse and should be refactored._
+
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+
+| Param | Type |
+| --- | --- |
+| actionItemKey | <code>String</code> | 
+| actionID | <code>String</code> | 
+| actionName | <code>String</code> | 
+| [resolve] | <code>Promise.resolve</code> | 
+| [reject] | <code>Promise.reject</code> | 
+
+<a name="NucleusEngine+publishEventToChannelByName"></a>
+
+### nucleusEngine.publishEventToChannelByName(channelName, $event) ⇒ <code>Promise.&lt;Object&gt;</code>
 Publishes an event given a channel name.
 
-**Parameters**
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
 
-**channelName**: `String`, Publishes an event given a channel name.
+| Param | Type |
+| --- | --- |
+| channelName | <code>String</code> | 
+| $event | <code>NucleusEvent</code> | 
 
-**$event**: `NucleusEvent`, Publishes an event given a channel name.
-
-**Returns**: `Promise.&lt;Object&gt;`
-
-**Example**:
+**Example**  
 ```js
 const channelName = 'Dummy';
 const $event = new NucleusEvent('DummyEvent', {});
 
 $engine.publishEventToChannelByName(channelName, $event);
 ```
+<a name="NucleusEngine+retrieveActionConfigurationByActionName"></a>
 
-### NucleusEngine.retrieveActionConfigurationByActionName(actionName) 
-
+### nucleusEngine.retrieveActionConfigurationByActionName(actionName) ⇒ [<code>Promise.&lt;actionConfiguration&gt;</code>](#actionConfiguration)
 Retrieves the action configurations given an action name.
 
-**Parameters**
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
 
-**actionName**: `String`, Retrieves the action configurations given an action name.
+| Param | Type |
+| --- | --- |
+| actionName | <code>String</code> | 
 
-**Returns**: `Promise.&lt;actionConfiguration&gt;`
+<a name="NucleusEngine+retrieveExtendableActionConfigurationByActionName"></a>
 
-### NucleusEngine.retrieveExtendableActionConfigurationByActionName(actionName) 
-
+### nucleusEngine.retrieveExtendableActionConfigurationByActionName(actionName) ⇒ [<code>Promise.&lt;extendableActionConfiguration&gt;</code>](#extendableActionConfiguration)
 Retrieves the extendable action configurations given an action name.
 
-**Parameters**
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
 
-**actionName**: `String`, Retrieves the extendable action configurations given an action name.
+| Param | Type |
+| --- | --- |
+| actionName | <code>String</code> | 
 
-**Returns**: `Promise.&lt;extendableActionConfiguration&gt;`
+<a name="NucleusEngine+retrievePendingAction"></a>
 
-### NucleusEngine.retrievePendingAction(actionQueueName) 
-
+### nucleusEngine.retrievePendingAction(actionQueueName) ⇒ <code>Promise.&lt;void&gt;</code>
 Retrieves a pending action name and call the execution.
 
-**Parameters**
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
 
-**actionQueueName**: `String`, Retrieves a pending action name and call the execution.
+| Param | Type |
+| --- | --- |
+| actionQueueName | <code>String</code> | 
 
-**Returns**: `Promise.&lt;void&gt;`
+<a name="NucleusEngine+retrieveResourceStructureByResourceType"></a>
 
-### NucleusEngine.retrieveResourceStructureByResourceType(resourceType) 
-
+### nucleusEngine.retrieveResourceStructureByResourceType(resourceType) ⇒ [<code>Promise.&lt;resourceStructure&gt;</code>](#resourceStructure)
 Retrieves the resource structure given a resource type.
 
-**Parameters**
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
 
-**resourceType**: `String`, Retrieves the resource structure given a resource type.
+| Param | Type |
+| --- | --- |
+| resourceType | <code>String</code> | 
 
-**Returns**: `Promise.&lt;resourceStructure&gt;`
+<a name="NucleusEngine+storeActionConfiguration"></a>
 
-### NucleusEngine.storeActionConfiguration(defaultActionQueueName, actionConfiguration) 
-
+### nucleusEngine.storeActionConfiguration(defaultActionQueueName, actionConfiguration) ⇒ <code>Promise</code>
 Stores an action configuration.
 
-**Parameters**
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
 
-**defaultActionQueueName**: `String`, Stores an action configuration.
+| Param | Type |
+| --- | --- |
+| defaultActionQueueName | <code>String</code> | 
+| actionConfiguration | [<code>actionConfiguration</code>](#actionConfiguration) | 
 
-**actionConfiguration**: `actionConfiguration`, Stores an action configuration.
+<a name="NucleusEngine+storeExtendableActionConfiguration"></a>
 
-**Returns**: `Promise`
-
-### NucleusEngine.storeExtendableActionConfiguration(extendableActionConfiguration) 
-
+### nucleusEngine.storeExtendableActionConfiguration(extendableActionConfiguration) ⇒ <code>Promise</code>
 Stores an extendable action configuration.
 
-**Parameters**
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
 
-**extendableActionConfiguration**: `extendableActionConfiguration`, Stores an extendable action configuration.
+| Param | Type |
+| --- | --- |
+| extendableActionConfiguration | [<code>extendableActionConfiguration</code>](#extendableActionConfiguration) | 
 
-**Returns**: `Promise`
+<a name="NucleusEngine+storeResourceStructure"></a>
 
-### NucleusEngine.storeResourceStructure(resourceStructure) 
-
+### nucleusEngine.storeResourceStructure(resourceStructure) ⇒ <code>Promise</code>
 Stores a resource structure.
 
-**Parameters**
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
 
-**resourceStructure**: `resourceStructure`, Stores a resource structure.
+| Param | Type |
+| --- | --- |
+| resourceStructure | [<code>resourceStructure</code>](#resourceStructure) | 
 
-**Returns**: `Promise`
+<a name="NucleusEngine+subscribeToActionQueueUpdate"></a>
 
-### NucleusEngine.subscribeToActionQueueUpdate(actionQueueName) 
-
+### nucleusEngine.subscribeToActionQueueUpdate(actionQueueName) ⇒ <code>Promise.&lt;void&gt;</code>
 Subscribe to the action queue updates given its name.
 
-**Parameters**
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
 
-**actionQueueName**: `String`, Subscribe to the action queue updates given its name.
+| Param | Type |
+| --- | --- |
+| actionQueueName | <code>String</code> | 
 
-**Returns**: `Promise.&lt;void&gt;`
+<a name="NucleusEngine+subscribeToEventChannelByName"></a>
 
-### NucleusEngine.subscribeToEventChannelByName(channelName) 
-
+### nucleusEngine.subscribeToEventChannelByName(channelName) ⇒ <code>Promise.&lt;void&gt;</code>
 Subscribes to a channel given its name.
 
-**Parameters**
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
 
-**channelName**: `String`, Subscribes to a channel given its name.
+| Param | Type |
+| --- | --- |
+| channelName | <code>String</code> | 
 
-**Returns**: `Promise.&lt;void&gt;`
+<a name="NucleusEngine+unsubscribeFromEventChannelByName"></a>
 
-### NucleusEngine.unsubscribeFromEventChannelByName(channelName) 
-
+### nucleusEngine.unsubscribeFromEventChannelByName(channelName) ⇒ <code>Promise.&lt;void&gt;</code>
 Unsubscribes to a channel given its name.
 
-**Parameters**
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
 
-**channelName**: `String`, Unsubscribes to a channel given its name.
+| Param | Type |
+| --- | --- |
+| channelName | <code>String</code> | 
 
-**Returns**: `Promise.&lt;void&gt;`
+<a name="NucleusEngine+verifyRedisConfiguration"></a>
 
-### NucleusEngine.verifyRedisConfiguration() 
-
+### nucleusEngine.verifyRedisConfiguration() ⇒ <code>Promise.&lt;void&gt;</code>
 Verifies that the Redises connection are configured correctly.
 
-**Returns**: `Promise.&lt;void&gt;`
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+<a name="NucleusEngine.parseTemplateString"></a>
 
-### NucleusEngine.parseTemplateString(context, string) 
-
+### NucleusEngine.parseTemplateString(context, string) ⇒ <code>Promise</code> \| <code>\*</code>
 Parses a template string.
 
-**Parameters**
+**Kind**: static method of [<code>NucleusEngine</code>](#NucleusEngine)  
 
-**context**: `Object`, Parses a template string.
+| Param | Type |
+| --- | --- |
+| context | <code>Object</code> | 
+| string | <code>String</code> | 
 
-**string**: `String`, Parses a template string.
-
-**Returns**: `Promise | *`
-
-**Example**:
+**Example**  
 ```js
 const parsedString = Nucleus.parseTemplateString({ world: "World" }, "`Hello ${world}!`");
 // parsedString === 'Hello World!'
 ```
+<a name="NucleusEngine.retrieveModuleDirectoryPath"></a>
 
-### NucleusEngine.retrieveModuleDirectoryPath(moduleNode, moduleDirectoryPath) 
-
+### NucleusEngine.retrieveModuleDirectoryPath([moduleNode], [moduleNode]) ⇒ <code>String</code>
 Retrieves the current module directory path.
 
-**Parameters**
+**Kind**: static method of [<code>NucleusEngine</code>](#NucleusEngine)  
 
-**moduleNode**: `Object`, Used for recursion.
+| Param | Type | Default | Description |
+| --- | --- | --- | --- |
+| [moduleNode] | <code>Object</code> | <code>module.parent</code> | Used for recursion. |
+| [moduleNode] | <code>Object</code> |  | Used for recursion. |
 
-**moduleDirectoryPath**: `Object`, Used for recursion.
+<a name="ID"></a>
 
-**Returns**: `String`
+## ID : <code>String</code>
+**Kind**: global variable  
+<a name="name"></a>
 
-### NucleusEngine.parseNucleusTag(docletTagList) 
+## name : <code>String</code>
+**Kind**: global variable  
+<a name="parseNucleusTag"></a>
 
+## parseNucleusTag(docletTagList) ⇒ <code>Object</code>
 Parses the Nucleus doclet tags.
 
-**Parameters**
+**Kind**: global function  
 
-**docletTagList**: `Array`, Parses the Nucleus doclet tags.
+| Param | Type | Default |
+| --- | --- | --- |
+| docletTagList | <code>Array</code> |  | 
+| docletTagList[].originalTitle | <code>String</code> | <code>Nucleus</code> | 
+| docletTagList[].title | <code>String</code> | <code>nucleus</code> | 
+| docletTagList[].text | <code>String</code> |  | 
+| docletTagList[].value | <code>String</code> |  | 
 
- - **docletTagList[].originalTitle**: `String`, Parses the Nucleus doclet tags.
+<a name="retrieveAllDocletsInPath"></a>
 
- - **docletTagList[].title**: `String`, Parses the Nucleus doclet tags.
-
- - **docletTagList[].text**: `String`, Parses the Nucleus doclet tags.
-
- - **docletTagList[].value**: `String`, Parses the Nucleus doclet tags.
-
-**Returns**: `Object`
-
-### NucleusEngine.retrieveAllDocletsInPath(path) 
-
+## retrieveAllDocletsInPath(path) ⇒ <code>Promise.&lt;Array.&lt;doclet&gt;&gt;</code>
 Retrieves all doclets in path.
 
-**Parameters**
+**Kind**: global function  
+**See**: [JSDoc Doclet|](https://github.com/jsdoc3/jsdoc/blob/master/lib/jsdoc/doclet.js)  
 
-**path**: `String`, Retrieves all doclets in path.
+| Param | Type |
+| --- | --- |
+| path | <code>String</code> | 
 
-**Returns**: `Promise.&lt;Array.&lt;doclet&gt;&gt;`
+<a name="actionConfiguration"></a>
+
+## actionConfiguration : <code>Object</code>
+**Kind**: global typedef  
+**Properties**
+
+| Name | Type | Default |
+| --- | --- | --- |
+| actionName | <code>String</code> |  | 
+| [alternativeActionSignature] | <code>Array.&lt;String&gt;</code> |  | 
+| [actionSignature] | <code>Array.&lt;String&gt;</code> |  | 
+| [argumentConfigurationByArgumentName] | <code>Object</code> |  | 
+| contextName | <code>String</code> | <code>Self</code> | 
+| [eventName] | <code>String</code> |  | 
+| fileName | <code>String</code> |  | 
+| filePath | <code>String</code> |  | 
+| methodName | <code>String</code> |  | 
+
+<a name="extendableActionConfiguration"></a>
+
+## extendableActionConfiguration : <code>Object</code>
+**Kind**: global typedef  
+**Properties**
+
+| Name | Type | Default |
+| --- | --- | --- |
+| extendableActionArgumentDefault | <code>Object</code> |  | 
+| actionName | <code>String</code> |  | 
+| [alternativeActionSignature] | <code>Array.&lt;String&gt;</code> |  | 
+| [actionSignature] | <code>Array.&lt;String&gt;</code> |  | 
+| [argumentConfigurationByArgumentName] | <code>Object</code> |  | 
+| [extendableActionAlternativeSignature] | <code>Array.&lt;String&gt;</code> |  | 
+| extendableActionName | <code>String</code> |  | 
+| [extendableEventName] | <code>String</code> |  | 
+| contextName | <code>String</code> | <code>Self</code> | 
+| fileName | <code>String</code> |  | 
+| filePath | <code>String</code> |  | 
+| methodName | <code>String</code> |  | 
+
+<a name="resourceStructure"></a>
+
+## resourceStructure : <code>Object</code>
+**Kind**: global typedef  
+**Properties**
+
+| Name | Type | Default |
+| --- | --- | --- |
+| contextName | <code>String</code> | <code>Self</code> | 
+| fileName | <code>String</code> |  | 
+| filePath | <code>String</code> |  | 
+| propertiesByArgumentName | <code>Object</code> |  | 
+| resourceAPIName | <code>String</code> |  | 
+| resourceType | <code>String</code> |  | 
+
+## Classes
+
+<dl>
+<dt><a href="#NucleusEngine">NucleusEngine</a></dt>
+<dd></dd>
+</dl>
+
+## Members
+
+<dl>
+<dt><a href="#ID">ID</a> : <code>String</code></dt>
+<dd></dd>
+<dt><a href="#name">name</a> : <code>String</code></dt>
+<dd></dd>
+</dl>
+
+## Functions
+
+<dl>
+<dt><a href="#parseNucleusTag">parseNucleusTag(docletTagList)</a> ⇒ <code>Object</code></dt>
+<dd><p>Parses the Nucleus doclet tags.</p>
+</dd>
+<dt><a href="#retrieveAllDocletsInPath">retrieveAllDocletsInPath(path)</a> ⇒ <code>Promise.&lt;Array.&lt;doclet&gt;&gt;</code></dt>
+<dd><p>Retrieves all doclets in path.</p>
+</dd>
+</dl>
+
+## Typedefs
+
+<dl>
+<dt><a href="#actionConfiguration">actionConfiguration</a> : <code>Object</code></dt>
+<dd></dd>
+<dt><a href="#extendableActionConfiguration">extendableActionConfiguration</a> : <code>Object</code></dt>
+<dd></dd>
+<dt><a href="#resourceStructure">resourceStructure</a> : <code>Object</code></dt>
+<dd></dd>
+</dl>
+
+<a name="NucleusEngine"></a>
+
+## NucleusEngine
+**Kind**: global class  
+
+* [NucleusEngine](#NucleusEngine)
+    * [new NucleusEngine(name, options)](#new_NucleusEngine_new)
+    * _instance_
+        * [.autodiscover()](#NucleusEngine+autodiscover) ⇒ <code>Promise.&lt;{actionConfigurationList: Array.&lt;actionConfiguration&gt;, extendableActionConfigurationList: Array.&lt;extendableActionConfiguration&gt;, resourceStructureList: Array.&lt;resourceStructure&gt;}&gt;</code>
+        * [.destroy()](#NucleusEngine+destroy) ⇒ <code>Promise</code>
+        * [.executeAction($action)](#NucleusEngine+executeAction) ⇒ <code>Promise.&lt;NucleusAction&gt;</code>
+        * [.executeMethodInContext($action, actionSignature, contextName, filePath, methodName)](#NucleusEngine+executeMethodInContext) ⇒ <code>Promise.&lt;Object&gt;</code>
+        * [.fixDatastoreIssues()](#NucleusEngine+fixDatastoreIssues) ⇒ <code>Promise</code>
+        * [.fulfilActionSignature($action, actionSignatureList, argumentConfigurationByArgumentName)](#NucleusEngine+fulfilActionSignature) ⇒ <code>Array.&lt;String&gt;</code>
+        * [.generateResourceModelFromResourceStructureByResourceType(resourceType)](#NucleusEngine+generateResourceModelFromResourceStructureByResourceType) ⇒ <code>Promise.&lt;function()&gt;</code>
+        * [.publishActionToQueueByName(actionQueueName, $action)](#NucleusEngine+publishActionToQueueByName) ⇒ <code>Promise.&lt;Object&gt;</code>
+        * [.publishActionByNameAndHandleResponse(actionName, actionMessage, originUserID)](#NucleusEngine+publishActionByNameAndHandleResponse) ⇒ <code>Promise.&lt;Object&gt;</code>
+        * [.handleActionChannelRedisEvent($actionSubscriberDatastore, resolve, reject, channelName, redisCommand)](#NucleusEngine+handleActionChannelRedisEvent) ⇒ <code>Promise.&lt;void&gt;</code>
+        * [.handleActionStatusUpdated(actionItemKey, actionID, actionName, [resolve], [reject])](#NucleusEngine+handleActionStatusUpdated) ⇒ <code>Promise</code>
+        * [.publishEventToChannelByName(channelName, $event)](#NucleusEngine+publishEventToChannelByName) ⇒ <code>Promise.&lt;Object&gt;</code>
+        * [.retrieveActionConfigurationByActionName(actionName)](#NucleusEngine+retrieveActionConfigurationByActionName) ⇒ [<code>Promise.&lt;actionConfiguration&gt;</code>](#actionConfiguration)
+        * [.retrieveExtendableActionConfigurationByActionName(actionName)](#NucleusEngine+retrieveExtendableActionConfigurationByActionName) ⇒ [<code>Promise.&lt;extendableActionConfiguration&gt;</code>](#extendableActionConfiguration)
+        * [.retrievePendingAction(actionQueueName)](#NucleusEngine+retrievePendingAction) ⇒ <code>Promise.&lt;void&gt;</code>
+        * [.retrieveResourceStructureByResourceType(resourceType)](#NucleusEngine+retrieveResourceStructureByResourceType) ⇒ [<code>Promise.&lt;resourceStructure&gt;</code>](#resourceStructure)
+        * [.storeActionConfiguration(defaultActionQueueName, actionConfiguration)](#NucleusEngine+storeActionConfiguration) ⇒ <code>Promise</code>
+        * [.storeExtendableActionConfiguration(extendableActionConfiguration)](#NucleusEngine+storeExtendableActionConfiguration) ⇒ <code>Promise</code>
+        * [.storeResourceStructure(resourceStructure)](#NucleusEngine+storeResourceStructure) ⇒ <code>Promise</code>
+        * [.subscribeToActionQueueUpdate(actionQueueName)](#NucleusEngine+subscribeToActionQueueUpdate) ⇒ <code>Promise.&lt;void&gt;</code>
+        * [.subscribeToEventChannelByName(channelName)](#NucleusEngine+subscribeToEventChannelByName) ⇒ <code>Promise.&lt;void&gt;</code>
+        * [.unsubscribeFromEventChannelByName(channelName)](#NucleusEngine+unsubscribeFromEventChannelByName) ⇒ <code>Promise.&lt;void&gt;</code>
+        * [.verifyRedisConfiguration()](#NucleusEngine+verifyRedisConfiguration) ⇒ <code>Promise.&lt;void&gt;</code>
+    * _static_
+        * [.parseTemplateString(context, string)](#NucleusEngine.parseTemplateString) ⇒ <code>Promise</code> \| <code>\*</code>
+        * [.retrieveModuleDirectoryPath([moduleNode], [moduleNode])](#NucleusEngine.retrieveModuleDirectoryPath) ⇒ <code>String</code>
+
+<a name="new_NucleusEngine_new"></a>
+
+### new NucleusEngine(name, options)
+Creates a Nucleus engine. The constructor returns a Proxy that interfaces the class and a Promise that resolves once
+the engine is ready. If no datastore is passed in the option, a default connection will be created.
 
 
+| Param | Type | Default |
+| --- | --- | --- |
+| name | <code>String</code> |  | 
+| options | <code>Object</code> |  | 
+| [options.$actionDatastore] | <code>NucleusDatastore</code> |  | 
+| [options.$engineDatastore] | <code>NucleusDatastore</code> |  | 
+| [options.$eventDatastore] | <code>NucleusDatastore</code> |  | 
+| [options.$resourceRelationshipDatastore] | <code>NucleusResourceRelationshipDatastore</code> |  | 
+| [options.$logger] | <code>NucleusDatastore</code> |  | 
+| [options.automaticallyAutodiscover] | <code>Boolean</code> | <code>false</code> | 
+| [options.automaticallyManageResourceRelationship] | <code>Boolean</code> | <code>false</code> | 
+| [options.automaticallyRetrievePendingActions] | <code>Boolean</code> | <code>false</code> | 
+| [options.defaultActionQueueName] | <code>String</code> | <code>&lt;Engine&#x27;s name&gt;</code> | 
 
-* * *
+<a name="NucleusEngine+autodiscover"></a>
 
+### nucleusEngine.autodiscover() ⇒ <code>Promise.&lt;{actionConfigurationList: Array.&lt;actionConfiguration&gt;, extendableActionConfigurationList: Array.&lt;extendableActionConfiguration&gt;, resourceStructureList: Array.&lt;resourceStructure&gt;}&gt;</code>
+Autodiscovers the module's actions.
 
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+<a name="NucleusEngine+destroy"></a>
 
-**Author:** Sebastien Filion
+### nucleusEngine.destroy() ⇒ <code>Promise</code>
+Destroys the engine and the related datastores.
 
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+<a name="NucleusEngine+executeAction"></a>
 
+### nucleusEngine.executeAction($action) ⇒ <code>Promise.&lt;NucleusAction&gt;</code>
+Executes a pending action.
 
-**Overview:** Define the Nucleus Engine class that is used to interface the action and event loop.
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
 
+| Param | Type |
+| --- | --- |
+| $action | <code>NucleusAction</code> | 
+
+<a name="NucleusEngine+executeMethodInContext"></a>
+
+### nucleusEngine.executeMethodInContext($action, actionSignature, contextName, filePath, methodName) ⇒ <code>Promise.&lt;Object&gt;</code>
+Executes the action given its context.
+
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+
+| Param | Type | Default |
+| --- | --- | --- |
+| $action | <code>NucleusAction</code> |  | 
+| actionSignature | <code>Array.&lt;String&gt;</code> |  | 
+| contextName | <code>String</code> | <code>Self</code> | 
+| filePath | <code>String</code> |  | 
+| methodName | <code>String</code> |  | 
+
+<a name="NucleusEngine+fixDatastoreIssues"></a>
+
+### nucleusEngine.fixDatastoreIssues() ⇒ <code>Promise</code>
+Fixes issues with the datastore; trying to normalize the data to avoid flushing everything when a change is made.
+
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+<a name="NucleusEngine+fulfilActionSignature"></a>
+
+### nucleusEngine.fulfilActionSignature($action, actionSignatureList, argumentConfigurationByArgumentName) ⇒ <code>Array.&lt;String&gt;</code>
+Fulfils an action signature given different options and the argument configuration.
+
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+
+| Param | Type |
+| --- | --- |
+| $action | <code>NucleusAction</code> | 
+| actionSignatureList | <code>Array.&lt;Array&gt;</code> | 
+| argumentConfigurationByArgumentName | <code>Object</code> | 
+
+<a name="NucleusEngine+generateResourceModelFromResourceStructureByResourceType"></a>
+
+### nucleusEngine.generateResourceModelFromResourceStructureByResourceType(resourceType) ⇒ <code>Promise.&lt;function()&gt;</code>
+Generates a Resource Model from a resource structure given the resource type.
+
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+
+| Param | Type |
+| --- | --- |
+| resourceType | <code>String</code> | 
+
+<a name="NucleusEngine+publishActionToQueueByName"></a>
+
+### nucleusEngine.publishActionToQueueByName(actionQueueName, $action) ⇒ <code>Promise.&lt;Object&gt;</code>
+Publishes an action given a queue name.
+
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+
+| Param | Type |
+| --- | --- |
+| actionQueueName | <code>String</code> | 
+| $action | <code>NucleusAction</code> | 
+
+**Example**  
+```js
+const queueName = 'Dummy';
+const $action = new NucleusAction('DummyAction', {});
+
+$engine.publishActionToQueueByName(queueName, $action);
+```
+<a name="NucleusEngine+publishActionByNameAndHandleResponse"></a>
+
+### nucleusEngine.publishActionByNameAndHandleResponse(actionName, actionMessage, originUserID) ⇒ <code>Promise.&lt;Object&gt;</code>
+Publishes an action given its name and a message, then handle the response.
+
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+
+| Param | Type |
+| --- | --- |
+| actionName | <code>String</code> | 
+| actionMessage | <code>Object</code> | 
+| originUserID | <code>String</code> | 
+
+**Example**  
+```js
+const { dummy } = await $engine.publishActionByNameAndHandleResponse('RetrieveDummyByID', { dummyID }, originUserID);
+```
+<a name="NucleusEngine+handleActionChannelRedisEvent"></a>
+
+### nucleusEngine.handleActionChannelRedisEvent($actionSubscriberDatastore, resolve, reject, channelName, redisCommand) ⇒ <code>Promise.&lt;void&gt;</code>
+Handles an action channel's Redis events.
+This is used to trigger a check of the action's status in the attempt of resolving a publisher's request.
+_This method is tightly coupled with the #publishActionByNameAndHandleResponse and should be refactored._
+
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| $actionSubscriberDatastore | <code>NucleusDatastore</code> |  |
+| resolve | <code>Promise.resolve</code> | The resolver to call when the action is completed. |
+| reject | <code>Promise.reject</code> | The rejecter to call when the action is failed. |
+| channelName | <code>String</code> |  |
+| redisCommand | <code>String</code> |  |
+
+<a name="NucleusEngine+handleActionStatusUpdated"></a>
+
+### nucleusEngine.handleActionStatusUpdated(actionItemKey, actionID, actionName, [resolve], [reject]) ⇒ <code>Promise</code>
+Handles an action's status update.
+_This method is tightly coupled with the #publishActionByNameAndHandleResponse and should be refactored._
+
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+
+| Param | Type |
+| --- | --- |
+| actionItemKey | <code>String</code> | 
+| actionID | <code>String</code> | 
+| actionName | <code>String</code> | 
+| [resolve] | <code>Promise.resolve</code> | 
+| [reject] | <code>Promise.reject</code> | 
+
+<a name="NucleusEngine+publishEventToChannelByName"></a>
+
+### nucleusEngine.publishEventToChannelByName(channelName, $event) ⇒ <code>Promise.&lt;Object&gt;</code>
+Publishes an event given a channel name.
+
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+
+| Param | Type |
+| --- | --- |
+| channelName | <code>String</code> | 
+| $event | <code>NucleusEvent</code> | 
+
+**Example**  
+```js
+const channelName = 'Dummy';
+const $event = new NucleusEvent('DummyEvent', {});
+
+$engine.publishEventToChannelByName(channelName, $event);
+```
+<a name="NucleusEngine+retrieveActionConfigurationByActionName"></a>
+
+### nucleusEngine.retrieveActionConfigurationByActionName(actionName) ⇒ [<code>Promise.&lt;actionConfiguration&gt;</code>](#actionConfiguration)
+Retrieves the action configurations given an action name.
+
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+
+| Param | Type |
+| --- | --- |
+| actionName | <code>String</code> | 
+
+<a name="NucleusEngine+retrieveExtendableActionConfigurationByActionName"></a>
+
+### nucleusEngine.retrieveExtendableActionConfigurationByActionName(actionName) ⇒ [<code>Promise.&lt;extendableActionConfiguration&gt;</code>](#extendableActionConfiguration)
+Retrieves the extendable action configurations given an action name.
+
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+
+| Param | Type |
+| --- | --- |
+| actionName | <code>String</code> | 
+
+<a name="NucleusEngine+retrievePendingAction"></a>
+
+### nucleusEngine.retrievePendingAction(actionQueueName) ⇒ <code>Promise.&lt;void&gt;</code>
+Retrieves a pending action name and call the execution.
+
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+
+| Param | Type |
+| --- | --- |
+| actionQueueName | <code>String</code> | 
+
+<a name="NucleusEngine+retrieveResourceStructureByResourceType"></a>
+
+### nucleusEngine.retrieveResourceStructureByResourceType(resourceType) ⇒ [<code>Promise.&lt;resourceStructure&gt;</code>](#resourceStructure)
+Retrieves the resource structure given a resource type.
+
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+
+| Param | Type |
+| --- | --- |
+| resourceType | <code>String</code> | 
+
+<a name="NucleusEngine+storeActionConfiguration"></a>
+
+### nucleusEngine.storeActionConfiguration(defaultActionQueueName, actionConfiguration) ⇒ <code>Promise</code>
+Stores an action configuration.
+
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+
+| Param | Type |
+| --- | --- |
+| defaultActionQueueName | <code>String</code> | 
+| actionConfiguration | [<code>actionConfiguration</code>](#actionConfiguration) | 
+
+<a name="NucleusEngine+storeExtendableActionConfiguration"></a>
+
+### nucleusEngine.storeExtendableActionConfiguration(extendableActionConfiguration) ⇒ <code>Promise</code>
+Stores an extendable action configuration.
+
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+
+| Param | Type |
+| --- | --- |
+| extendableActionConfiguration | [<code>extendableActionConfiguration</code>](#extendableActionConfiguration) | 
+
+<a name="NucleusEngine+storeResourceStructure"></a>
+
+### nucleusEngine.storeResourceStructure(resourceStructure) ⇒ <code>Promise</code>
+Stores a resource structure.
+
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+
+| Param | Type |
+| --- | --- |
+| resourceStructure | [<code>resourceStructure</code>](#resourceStructure) | 
+
+<a name="NucleusEngine+subscribeToActionQueueUpdate"></a>
+
+### nucleusEngine.subscribeToActionQueueUpdate(actionQueueName) ⇒ <code>Promise.&lt;void&gt;</code>
+Subscribe to the action queue updates given its name.
+
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+
+| Param | Type |
+| --- | --- |
+| actionQueueName | <code>String</code> | 
+
+<a name="NucleusEngine+subscribeToEventChannelByName"></a>
+
+### nucleusEngine.subscribeToEventChannelByName(channelName) ⇒ <code>Promise.&lt;void&gt;</code>
+Subscribes to a channel given its name.
+
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+
+| Param | Type |
+| --- | --- |
+| channelName | <code>String</code> | 
+
+<a name="NucleusEngine+unsubscribeFromEventChannelByName"></a>
+
+### nucleusEngine.unsubscribeFromEventChannelByName(channelName) ⇒ <code>Promise.&lt;void&gt;</code>
+Unsubscribes to a channel given its name.
+
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+
+| Param | Type |
+| --- | --- |
+| channelName | <code>String</code> | 
+
+<a name="NucleusEngine+verifyRedisConfiguration"></a>
+
+### nucleusEngine.verifyRedisConfiguration() ⇒ <code>Promise.&lt;void&gt;</code>
+Verifies that the Redises connection are configured correctly.
+
+**Kind**: instance method of [<code>NucleusEngine</code>](#NucleusEngine)  
+<a name="NucleusEngine.parseTemplateString"></a>
+
+### NucleusEngine.parseTemplateString(context, string) ⇒ <code>Promise</code> \| <code>\*</code>
+Parses a template string.
+
+**Kind**: static method of [<code>NucleusEngine</code>](#NucleusEngine)  
+
+| Param | Type |
+| --- | --- |
+| context | <code>Object</code> | 
+| string | <code>String</code> | 
+
+**Example**  
+```js
+const parsedString = Nucleus.parseTemplateString({ world: "World" }, "`Hello ${world}!`");
+// parsedString === 'Hello World!'
+```
+<a name="NucleusEngine.retrieveModuleDirectoryPath"></a>
+
+### NucleusEngine.retrieveModuleDirectoryPath([moduleNode], [moduleNode]) ⇒ <code>String</code>
+Retrieves the current module directory path.
+
+**Kind**: static method of [<code>NucleusEngine</code>](#NucleusEngine)  
+
+| Param | Type | Default | Description |
+| --- | --- | --- | --- |
+| [moduleNode] | <code>Object</code> | <code>module.parent</code> | Used for recursion. |
+| [moduleNode] | <code>Object</code> |  | Used for recursion. |
+
+<a name="ID"></a>
+
+## ID : <code>String</code>
+**Kind**: global variable  
+<a name="name"></a>
+
+## name : <code>String</code>
+**Kind**: global variable  
+<a name="parseNucleusTag"></a>
+
+## parseNucleusTag(docletTagList) ⇒ <code>Object</code>
+Parses the Nucleus doclet tags.
+
+**Kind**: global function  
+
+| Param | Type | Default |
+| --- | --- | --- |
+| docletTagList | <code>Array</code> |  | 
+| docletTagList[].originalTitle | <code>String</code> | <code>Nucleus</code> | 
+| docletTagList[].title | <code>String</code> | <code>nucleus</code> | 
+| docletTagList[].text | <code>String</code> |  | 
+| docletTagList[].value | <code>String</code> |  | 
+
+<a name="retrieveAllDocletsInPath"></a>
+
+## retrieveAllDocletsInPath(path) ⇒ <code>Promise.&lt;Array.&lt;doclet&gt;&gt;</code>
+Retrieves all doclets in path.
+
+**Kind**: global function  
+**See**: [JSDoc Doclet|](https://github.com/jsdoc3/jsdoc/blob/master/lib/jsdoc/doclet.js)  
+
+| Param | Type |
+| --- | --- |
+| path | <code>String</code> | 
+
+<a name="actionConfiguration"></a>
+
+## actionConfiguration : <code>Object</code>
+**Kind**: global typedef  
+**Properties**
+
+| Name | Type | Default |
+| --- | --- | --- |
+| actionName | <code>String</code> |  | 
+| [alternativeActionSignature] | <code>Array.&lt;String&gt;</code> |  | 
+| [actionSignature] | <code>Array.&lt;String&gt;</code> |  | 
+| [argumentConfigurationByArgumentName] | <code>Object</code> |  | 
+| contextName | <code>String</code> | <code>Self</code> | 
+| [eventName] | <code>String</code> |  | 
+| fileName | <code>String</code> |  | 
+| filePath | <code>String</code> |  | 
+| methodName | <code>String</code> |  | 
+
+<a name="extendableActionConfiguration"></a>
+
+## extendableActionConfiguration : <code>Object</code>
+**Kind**: global typedef  
+**Properties**
+
+| Name | Type | Default |
+| --- | --- | --- |
+| extendableActionArgumentDefault | <code>Object</code> |  | 
+| actionName | <code>String</code> |  | 
+| [alternativeActionSignature] | <code>Array.&lt;String&gt;</code> |  | 
+| [actionSignature] | <code>Array.&lt;String&gt;</code> |  | 
+| [argumentConfigurationByArgumentName] | <code>Object</code> |  | 
+| [extendableActionAlternativeSignature] | <code>Array.&lt;String&gt;</code> |  | 
+| extendableActionName | <code>String</code> |  | 
+| [extendableEventName] | <code>String</code> |  | 
+| contextName | <code>String</code> | <code>Self</code> | 
+| fileName | <code>String</code> |  | 
+| filePath | <code>String</code> |  | 
+| methodName | <code>String</code> |  | 
+
+<a name="resourceStructure"></a>
+
+## resourceStructure : <code>Object</code>
+**Kind**: global typedef  
+**Properties**
+
+| Name | Type | Default |
+| --- | --- | --- |
+| contextName | <code>String</code> | <code>Self</code> | 
+| fileName | <code>String</code> |  | 
+| filePath | <code>String</code> |  | 
+| propertiesByArgumentName | <code>Object</code> |  | 
+| resourceAPIName | <code>String</code> |  | 
+| resourceType | <code>String</code> |  | 
 
